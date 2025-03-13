@@ -1,9 +1,9 @@
 {
-	"title": "Do You Have Any Questions?<br/> Don't Hesitate to Contact Us!",
+	"title": "Do You Have Any Questions?<br/> Don't Hesitate to Contact!",
 	"copyright": "© 2024 Your Company",
 	"buttons": [
 		{
-			"text": "Contact Us",
+			"text": "Contact",
 			"url": "/contact"
 		}
 	]

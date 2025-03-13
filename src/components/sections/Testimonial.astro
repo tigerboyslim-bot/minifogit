@@ -1,6 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import googleWhite from "@/assets/pages/homepage/google-white.png";
+import testimonialBackground from "@/assets/images/photo-1496715976403-7e36dc43f17b.avif";
 
 interface Props {
 	testimonial: string;
@@ -11,18 +12,108 @@ const { testimonial, name } = Astro.props;
 ---
 
 <div class="text-sm font-medium pt-20 pb-14">
-	<div class="bg-black flex-grow py-20 px-16 rounded-3xl">
-		<div class="items-center flex-col justify-center text-center flex">
-			<Image
-				src={googleWhite}
-				alt="Google logo"
-				class="object-contain align-middle inline-block w-full h-10 max-w-[8.13rem] mb-8"
-			/>
-			<h2 class="text-white text-[2.13rem] leading-9 lg:max-w-[60%] mb-1">
-				"{testimonial}"
-			</h2>
-			<div class="bg-white/[0.9] w-12 h-0 my-8 m-auto mx-auto"></div>
-			<h3 class="text-white text-lg">{name}</h3>
+	<div class="relative left-1/2 w-screen -translate-x-1/2">
+		<div
+			class="testimonial-parallax relative mx-auto max-w-[90rem] px-16 py-20"
+		>
+			<div
+				class="testimonial-parallax-image pointer-events-none absolute inset-y-0 left-16 right-16 rounded-[20px] bg-cover bg-center bg-no-repeat"
+				data-testimonial-parallax
+				data-background-aspect-ratio={testimonialBackground.width / testimonialBackground.height}
+				style={`background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url("${testimonialBackground.src}")`}
+				aria-hidden="true"
+			></div>
+			<div class="relative z-10 items-center flex-col justify-center text-center flex">
+				<Image
+					src={googleWhite}
+					alt="Google logo"
+					class="object-contain align-middle inline-block w-full h-10 max-w-[8.13rem] mb-8"
+				/>
+				<h2 class="text-white text-[2.13rem] leading-9 lg:max-w-[60%] mb-1">
+					"{testimonial}"
+				</h2>
+				<div class="bg-white/[0.9] w-12 h-0 my-8 m-auto mx-auto"></div>
+				<h3 class="text-white text-lg">{name}</h3>
+			</div>
 		</div>
+
+		<style>
+			.testimonial-parallax-image {
+				background-position: center calc(50% + var(--parallax-offset, 0px));
+			}
+		</style>
+
+		<script>
+			const motionQuery = window.matchMedia(
+				"(min-width: 768px) and (prefers-reduced-motion: no-preference)",
+			);
+			const backgrounds = document.querySelectorAll<HTMLElement>(
+				"[data-testimonial-parallax]",
+			);
+			const blogImages = document.querySelectorAll<HTMLImageElement>(
+				"img.blog-image",
+			);
+			let animationFrame = 0;
+
+			const alignFrames = () => {
+				if (blogImages.length === 0) return;
+
+				const firstImage = blogImages[0].getBoundingClientRect();
+				const lastImage =
+					blogImages[blogImages.length - 1].getBoundingClientRect();
+
+				for (const background of backgrounds) {
+					const container = background.parentElement;
+					if (!container) continue;
+
+					const containerBounds = container.getBoundingClientRect();
+					background.style.left = `${firstImage.left - containerBounds.left}px`;
+					background.style.right = `${containerBounds.right - lastImage.right}px`;
+				}
+			};
+
+			const updateParallax = () => {
+				animationFrame = 0;
+				for (const background of backgrounds) {
+					const bounds = background.getBoundingClientRect();
+					const aspectRatio = Number(background.dataset.backgroundAspectRatio);
+					const visibleProgress = Math.min(
+						1,
+						Math.max(
+							0,
+							(window.innerHeight - bounds.top) /
+								(window.innerHeight + bounds.height),
+						),
+					);
+					const maxOffset = Math.min(
+						80,
+						Math.max(0, (bounds.width / aspectRatio - bounds.height) / 2),
+					);
+					const parallaxProgress = Math.min(
+						1,
+						Math.max(-1, (visibleProgress - 0.5) * 3),
+					);
+					const offset = motionQuery.matches
+						? Math.round(parallaxProgress * maxOffset)
+						: 0;
+					background.style.setProperty("--parallax-offset", `${offset}px`);
+				}
+			};
+
+			const scheduleParallaxUpdate = () => {
+				if (!animationFrame) {
+					animationFrame = window.requestAnimationFrame(updateParallax);
+				}
+			};
+
+			window.addEventListener("scroll", scheduleParallaxUpdate, { passive: true });
+			window.addEventListener("resize", () => {
+				alignFrames();
+				scheduleParallaxUpdate();
+			});
+			motionQuery.addEventListener("change", scheduleParallaxUpdate);
+			alignFrames();
+			scheduleParallaxUpdate();
+		</script>
 	</div>
 </div>
